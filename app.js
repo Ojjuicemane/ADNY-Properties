@@ -177,68 +177,65 @@ nycParcels.on("click", function(e){
 
  document.getElementById(
   "parcelContent"
- ).innerHTML = `
+).innerHTML = `
+<div class="property-stat">
+  <div class="property-label">
+    Address
+  </div>
+  <div class="property-value">
+    ${p.Address || ''}
+  </div>
+</div>
 
- <div class="property-stat">
-   <div class="property-label">
-     Address
-   </div>
-   <div class="property-value">
-     ${p.Address || ''}
-   </div>
- </div>
+<div class="property-stat">
+  <div class="property-label">
+    Owner
+  </div>
+  <div class="property-value">
+    ${p.OwnerName || 'Unknown'}
+  </div>
+</div>
 
- <div class="property-stat">
-   <div class="property-label">
-      Owner
-   </div>
-   <div class="property-value">
-      ${p.OwnerName || 'Unknown'}
-   </div>
- </div>
+<div class="property-stat">
+  <div class="property-label">
+    BBL
+  </div>
+  <div class="property-value">
+    ${p.BBL || ''}
+  </div>
+</div>
 
- <div class="property-stat">
-   <div class="property-label">
-      BBL
-   </div>
-   <div class="property-value">
-      ${p.BBL || ''}
-   </div>
- </div>
+<hr>
 
- <hr>
+<h3>Data Provenance</h3>
 
- <h3>Data Provenance</h3>
+<div class="property-stat">
+  <div class="property-label">
+    Source Agency
+  </div>
+  <div class="property-value">
+    NYC Department of City Planning
+  </div>
+</div>
 
- <div class="property-stat">
-    <div class="property-label">
-      Source Agency
-    </div>
-    <div class="property-value">
-      NYC Department of City Planning
-    </div>
- </div>
+<div class="property-stat">
+  <div class="property-label">
+    Dataset
+  </div>
+  <div class="property-value">
+    MapPLUTO
+  </div>
+</div>
 
- <div class="property-stat">
-    <div class="property-label">
-      Dataset
-    </div>
-    <div class="property-value">
-      MapPLUTO
-    </div>
- </div>
-
- <div class="property-stat">
-    <div class="property-label">
-      Verification
-    </div>
-    <div class="property-value">
-      Verified Public Record
-    </div>
- </div>
-
- `;
-});
+<div class="property-stat">
+  <div class="property-label">
+    Verification
+  </div>
+  <div class="property-value">
+    Verified Public Record
+  </div>
+</div>
+`;
 
 /////////////////////////////////////////////////////////
 // SEARCH
@@ -262,8 +259,8 @@ async function searchAddress(){
 
 const url =
 `https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/findAddressCandidates?f=pjson&singleLine=${encodeURIComponent(q)}&maxLocations=1`;
-
-   const r =
+   
+  const r =
    await fetch(url);
 
    const d =
