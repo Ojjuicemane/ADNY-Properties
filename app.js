@@ -7,15 +7,16 @@ const map = L.map("map").setView(
   11
 );
 
-const imagery =
-  L.esri.basemapLayer("Imagery");
+const osm = L.tileLayer(
+  "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+  {
+    attribution:
+      "&copy; OpenStreetMap contributors",
+    maxZoom: 22
+  }
+);
 
-imagery.addTo(map);
-
-L.esri
-  .basemapLayer("ImageryLabels")
-  .addTo(map);
-
+osm.addTo(map);
 /////////////////////////////////////////////////////////
 // NYC PARCELS
 /////////////////////////////////////////////////////////
@@ -152,11 +153,27 @@ Object.keys(COUNTY_SERVICES)
 
 const baseMaps = {
 
-  "Imagery":
-    imagery
+  "OpenStreetMap":
+    osm
 
 };
+const cartoLight =
+  L.tileLayer(
+    "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
+    {
+      attribution:
+        "&copy; OpenStreetMap contributors & CARTO"
+    }
+  );
 
+const cartoDark =
+  L.tileLayer(
+    "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
+    {
+      attribution:
+        "&copy; OpenStreetMap contributors & CARTO"
+    }
+  );
 /////////////////////////////////////////////////////////
 // LAYER CONTROL
 /////////////////////////////////////////////////////////
