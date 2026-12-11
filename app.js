@@ -43,18 +43,26 @@ nycParcels.addTo(map);
 
 const COUNTY_SERVICES = {
 
+/////////////////////////////////////////////////////////
+// COUNTY SERVICES
+/////////////////////////////////////////////////////////
+
+const COUNTY_SERVICES = {
+
   Rockland: {
     name: "Rockland County",
-    verified: false,
+    verified: true,
     type: "feature",
-    url: null
+    url:
+      "https://services7.arcgis.com/NbZxijYF6JgLi4dp/ArcGIS/rest/services/Orangetown_Parcels_WFL1/FeatureServer/1"
   },
 
   Orange: {
     name: "Orange County",
-    verified: false,
-    type: "dynamic",
-    url: null
+    verified: true,
+    type: "feature",
+    url:
+      "https://gis.orangecountygov.com/arcgis/rest/services/Dynamic/ParcelViewer/MapServer/7"
   },
 
   Dutchess: {
@@ -66,66 +74,29 @@ const COUNTY_SERVICES = {
 
   Putnam: {
     name: "Putnam County",
-    verified: false,
+    verified: true,
     type: "feature",
-    url: null
+    url:
+      "https://services2.arcgis.com/dU6jdOIkCUj2UDe9/arcgis/rest/services/Putnam_parcels_2024/FeatureServer/0"
   },
 
   Ulster: {
     name: "Ulster County",
-    verified: false,
+    verified: true,
     type: "feature",
-    url: null
+    url:
+      "https://gis.ulstercountyny.gov/server/rest/services/Parcel_Viewer/Tax_Parcel_Data/MapServer/0"
   },
 
   Sullivan: {
     name: "Sullivan County",
-    verified: false,
+    verified: true,
     type: "feature",
-    url: null
+    url:
+      "https://gis.sullivanny.us/arcgis/rest/services/Parcels/FeatureServer/1"
   }
 
 };
-
-function createLayer(config) {
-
-  if (!config.url) {
-
-    console.warn(
-      config.name +
-      " endpoint not configured"
-    );
-
-    return L.layerGroup();
-
-  }
-
-  if (config.type === "dynamic") {
-
-    return L.esri.dynamicMapLayer({
-      url: config.url
-    });
-
-  }
-
-  return L.esri.featureLayer({
-    url: config.url
-  });
-
-}
-
-const countyLayers = {};
-
-Object.keys(COUNTY_SERVICES)
-.forEach(function (key) {
-
-  countyLayers[key] =
-    createLayer(
-      COUNTY_SERVICES[key]
-    );
-
-});
-
 /////////////////////////////////////////////////////////
 // OVERLAYS
 /////////////////////////////////////////////////////////
