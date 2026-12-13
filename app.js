@@ -97,6 +97,60 @@ const COUNTY_SERVICES = {
   }
 
 };
+
+function createLayer(config) {
+
+  if (!config.url) {
+
+    console.warn(
+      `${config.name}: endpoint not configured`
+    );
+
+    return L.layerGroup();
+  }
+
+  const layer = L.esri.featureLayer({
+
+    url: config.url,
+
+    style: function () {
+
+      return {
+
+        color: "#ff6600",
+
+        weight: 1,
+
+        opacity: 0.8,
+
+        fillOpacity: 0.05
+
+      };
+
+    }
+
+  });
+
+  layer.on("requesterror", function (e) {
+
+    console.error(
+      `${config.name} request error`,
+      e
+    );
+
+  });
+
+  layer.on("load", function () {
+
+    console.log(
+      `${config.name} loaded successfully`
+    );
+
+  });
+
+  return layer;
+
+}
 /////////////////////////////////////////////////////////
 // OVERLAYS
 /////////////////////////////////////////////////////////
@@ -256,8 +310,7 @@ async function searchAddress() {
     "Searching...";
 
   const url =
-    `https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/findAddressCandidates?f=pjson&singleLine=${encodeURIComponent(q)}&maxLocations=1`;
-
+`https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/findAddressCandidates?f=pjson&singleLine=${encodeURIComponent(q)}&maxLocations=1`;
   try {
 
     const r =
