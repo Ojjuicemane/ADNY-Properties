@@ -1,1 +1,310 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Catholic Property GIS</title><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><link rel="stylesheet" href="style.css"></head><body><div id="map"></div><div class="sidebar"><h2>Property GIS</h2><input id="addressInput" placeholder="Search address"><button id="searchBtn">Search</button><div id="status">Ready</div><div id="details">Select a parcel</div></div><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://unpkg.com/esri-leaflet@3.0.11/dist/esri-leaflet.js"></script><script src="app.js"></script></body></html>
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <title>Catholic Property GIS</title>
+
+  <!-- Leaflet CSS -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+  >
+
+  <!-- Existing stylesheet -->
+  <link rel="stylesheet" href="style.css">
+
+  <!-- Layout fallback -->
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+    }
+
+    .gis-shell {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 320px;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    #map {
+      width: 100%;
+      height: 100%;
+      min-height: 400px;
+      position: relative;
+      z-index: 1;
+      background: #e5e7eb;
+    }
+
+    .gis-shell > .sidebar {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow-y: auto;
+      padding: 20px;
+      background: #f8fafc;
+      border-left: 1px solid #cbd5e1;
+      z-index: 2;
+    }
+
+    .sidebar h2 {
+      margin-top: 0;
+      font-size: 22px;
+    }
+
+    .sidebar h3 {
+      margin-top: 24px;
+      font-size: 16px;
+    }
+
+    #addressInput {
+      display: block;
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+    }
+
+    #searchBtn {
+      width: 100%;
+      padding: 10px;
+      background: #2563eb;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    #searchBtn:hover {
+      background: #1d4ed8;
+    }
+
+    .county-toggle {
+      display: block;
+      margin: 10px 0;
+      font-size: 14px;
+    }
+
+    .county-toggle input {
+      margin-right: 8px;
+    }
+
+    #statusBar {
+      margin-top: 20px;
+      padding: 12px;
+      background: #e2e8f0;
+      border-radius: 4px;
+      font-size: 13px;
+      overflow-wrap: anywhere;
+    }
+
+    #parcelContent {
+      margin-top: 20px;
+      font-size: 14px;
+      overflow-wrap: anywhere;
+    }
+
+    .property-stat {
+      margin-bottom: 14px;
+    }
+
+    .property-label {
+      font-weight: bold;
+      color: #475569;
+      margin-bottom: 4px;
+    }
+
+    .property-value {
+      color: #0f172a;
+      overflow-wrap: anywhere;
+    }
+
+    @media (max-width: 768px) {
+      .gis-shell {
+        grid-template-columns: 1fr;
+        grid-template-rows: minmax(350px, 55%) minmax(0, 45%);
+      }
+
+      .gis-shell > .sidebar {
+        border-left: none;
+        border-top: 1px solid #cbd5e1;
+      }
+
+      #map {
+        min-height: 350px;
+      }
+    }
+  </style>
+
+</head>
+
+<body>
+
+  <main class="gis-shell">
+
+    <!-- Interactive map -->
+    <div
+      id="map"
+      aria-label="Interactive property parcel map"
+    ></div>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+
+      <h2>Catholic Property GIS</h2>
+
+      <!-- Address Search -->
+      <section>
+
+        <h3>Search Property</h3>
+
+        <input
+          type="search"
+          id="addressInput"
+          placeholder="Enter property address"
+          aria-label="Property address"
+        >
+
+        <button
+          id="searchBtn"
+          type="button"
+        >
+          Search Address
+        </button>
+
+      </section>
+
+      <!-- County Layers -->
+      <section>
+
+        <h3>County Parcel Layers</h3>
+
+        <label class="county-toggle">
+          <input
+            type="checkbox"
+            id="nycToggle"
+            checked
+          >
+          New York City
+        </label>
+
+        <label class="county-toggle">
+          <input
+            type="checkbox"
+            id="rocklandToggle"
+          >
+          Rockland County (Orangetown)
+        </label>
+
+        <label class="county-toggle">
+          <input
+            type="checkbox"
+            id="orangeToggle"
+          >
+          Orange County
+        </label>
+
+        <label class="county-toggle">
+          <input
+            type="checkbox"
+            id="dutchessToggle"
+            disabled
+          >
+          Dutchess County (not configured)
+        </label>
+
+        <label class="county-toggle">
+          <input
+            type="checkbox"
+            id="putnamToggle"
+          >
+          Putnam County
+        </label>
+
+        <label class="county-toggle">
+          <input
+            type="checkbox"
+            id="ulsterToggle"
+          >
+          Ulster County
+        </label>
+
+        <label class="county-toggle">
+          <input
+            type="checkbox"
+            id="sullivanToggle"
+          >
+          Sullivan County
+        </label>
+
+      </section>
+
+      <!-- Application Status -->
+      <section>
+
+        <h3>System Status</h3>
+
+        <div
+          id="statusBar"
+          role="status"
+          aria-live="polite"
+        >
+          Initializing GIS platform...
+        </div>
+
+      </section>
+
+      <!-- Parcel Information -->
+      <section>
+
+        <div id="parcelContent">
+
+          <h3>Property Information</h3>
+
+          <p>
+            Select a parcel on the map
+            to view property records.
+          </p>
+
+        </div>
+
+      </section>
+
+    </aside>
+
+  </main>
+
+  <!-- Leaflet JavaScript -->
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+  ></script>
+
+  <!-- Esri Leaflet JavaScript -->
+  <script
+    src="https://unpkg.com/esri-leaflet@3.0.19/dist/esri-leaflet.js"
+  ></script>
+
+  <!-- Your application JavaScript -->
+  <script src="./app.js"></script>
+
+</body>
+</html>
