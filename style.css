@@ -217,3 +217,54 @@ body,
 
     font-weight:600;
 }
+
+/* MAP DISPLAY FIX */
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.gis-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+#map {
+  display: block !important;
+  position: relative;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 400px !important;
+  background: #e5e7eb;
+  z-index: 1;
+}
+
+/* Prevent other CSS from distorting Leaflet tiles */
+
+#map .leaflet-tile {
+  max-width: none !important;
+  max-height: none !important;
+}
+
+.gis-shell > .sidebar {
+  position: relative;
+  height: 100%;
+  overflow-y: auto;
+  z-index: 2;
+}
+
+@media (max-width: 768px) {
+  .gis-shell {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(350px, 55%) minmax(0, 45%);
+  }
+}
+
