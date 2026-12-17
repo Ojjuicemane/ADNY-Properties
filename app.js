@@ -357,13 +357,10 @@
         // MAP
         // ----------------------------------
 
-        const map = L.map(
-          mapElement,
-          { preferCanvas: true }
-        ).setView(
-          [40.75, -73.98],
-          15
-        );
+       const map = L.map(mapElement, {
+  preferCanvas: true,
+  zoomControl: true
+}).setView([40.75, -73.98], 12);
 
         // ----------------------------------
         // BASEMAPS
@@ -395,6 +392,75 @@
             maxZoom: 20
           }
         );
+        /////////////////////////////////////////////////
+// BASEMAP DIAGNOSTICS AND FALLBACK
+/////////////////////////////////////////////////
+
+let osmTileErrors = 0;
+let osmTileLoaded = false;
+let fallbackActivated = false;
+
+osm.on('tileload', () => {
+  osmTileLoaded = true;
+});
+
+osm.on('tileerror', (event) => {
+  osmTileErrors++;
+
+  console.error(
+    'OpenStreetMap tile error:',
+    event.tile?.src
+  );
+
+  if (
+    osmTileErrors >= 3 &&
+    !osmTileLoaded &&
+    !fallbackActivated &&
+    map.hasLayer(osm)
+  ) {
+    fallbackActivated = true;
+
+    console.warn(
+      'Switching to CARTO Light basemap'
+    );
+
+    map.removeLayer(osm);
+    cartoLight.addTo(map);
+
+    setStatus(
+      'OpenStreetMap tiles failed. Trying CARTO Light.'
+    );
+  }
+});
+
+cartoLight.on('tileerror', (event) => {
+  console.error(
+    'CARTO Light tile error:',
+    event.tile?.src
+  );
+});
+
+cartoLight.on('load', () => {
+  if (map.hasLayer(cartoLight)) {
+    setStatus('CARTO Light basemap loaded');
+  }
+});
+
+/////////////////////////////////////////////////
+// MAP RESIZE CORRECTION
+/////////////////////////////////////////////////
+
+window.addEventListener('load', () => {
+  map.invalidateSize();
+});
+
+window.addEventListener('resize', () => {
+  map.invalidateSize();
+});
+
+requestAnimationFrame(() => {
+  map.invalidateSize();
+});
 
         // ----------------------------------
         // COUNTY LAYERS
@@ -812,10 +878,10 @@
         // DEFAULT NYC LAYER
         // ----------------------------------
 
-        if (countyLayers.NYC) {
-          countyLayers.NYC.addTo(map);
-        }
+    // NYC parcels remain available in the Layers menu.
+// Do not load them automatically during diagnostics.
 
+// if (countyLayers.NYC) countyLayers.NYC.addTo(map);
         // ----------------------------------
         // ADDRESS SEARCH
         // ----------------------------------
